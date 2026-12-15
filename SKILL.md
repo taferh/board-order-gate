@@ -111,6 +111,25 @@ netlist assertions for the critical connections and a power budget.
     { echo "KiCad $have installed, newest release is ${latest:-unknown}"; exit 1; }
   ```
 
+- **Java is the newest version that runs the downloaded Freerouting.** The
+  version it needs changes between releases, and the distribution's default Java
+  is often too old: Freerouting then stops with `UnsupportedClassVersionError`.
+  Read the lowest version from the jar, then take the newest packaged Java that
+  starts it. Put this in the setup script, and route with `"$java"`:
+
+  ```bash
+  need=$(unzip -p freerouting.jar app/freerouting/Freerouting.class |
+    od -An -tu1 -j7 -N1 | awk '{print $1 - 44}')   # class file version - 44 = Java version
+  java=
+  for v in $(apt-cache pkgnames openjdk- | sed -nE 's/^openjdk-([0-9]+)-jre-headless$/\1/p' | sort -rn); do
+    [ "$v" -ge "$need" ] || break
+    sudo apt-get install -y "openjdk-$v-jre-headless" || continue
+    java=$(ls /usr/lib/jvm/java-"$v"-openjdk-*/bin/java)
+    "$java" -jar freerouting.jar --help >/dev/null && break || java=
+  done
+  [ -n "$java" ] || { echo "no packaged Java runs this Freerouting (needs $need or newer)"; exit 1; }
+  ```
+
 - One command rebuilds everything. Never edit a generated file by hand; if a
   deadline forces it, move the edit into the generator before the next revision.
 - Bring-up: one unit all the way through first (plug, flash, test) with a

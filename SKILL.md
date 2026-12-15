@@ -97,6 +97,20 @@ netlist assertions for the critical connections and a power budget.
 | Shared sizes | One source: e.g. the `.scad` ECHOes the board outline the PCB script reads | Rebuild both from it |
 | Firmware | Makefile / arduino-cli | Builds without warnings, fits flash; pin header matches the netlist |
 
+- **KiCad is the newest stable release.** Look the release up; the version you
+  remember and the one the Linux distribution ships are both out of date. On
+  Ubuntu the package source is `ppa:kicad/kicad-<major>.0-releases`. Do this
+  before the first board file, and put this check at the top of the build script:
+
+  ```bash
+  latest=$(git ls-remote --tags --refs https://gitlab.com/kicad/code/kicad.git |
+    sed -nE 's#.*refs/tags/([0-9]+\.[0-9]+\.[0-9]+)$#\1#p' |
+    grep -vE '\.99\.' | sort -V | tail -1)   # x.99 tags are development builds
+  have=$(kicad-cli version)
+  [ "${have%%.*}" = "${latest%%.*}" ] ||
+    { echo "KiCad $have installed, newest release is ${latest:-unknown}"; exit 1; }
+  ```
+
 - One command rebuilds everything. Never edit a generated file by hand; if a
   deadline forces it, move the edit into the generator before the next revision.
 - Bring-up: one unit all the way through first (plug, flash, test) with a

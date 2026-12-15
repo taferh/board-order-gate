@@ -90,6 +90,7 @@ netlist assertions for the critical connections and a power budget.
 |---|---|---|
 | Schematic / netlist | KiCad schematic or a netlist written by script | `kicad-cli sch erc` with a failing exit code; schematic parity in DRC |
 | Board | Python on KiCad's `pcbnew` API: place, export DSN, route with Freerouting headless (`xvfb-run java -jar freerouting.jar`), import, fill zones | `kicad-cli pcb drc --format json --severity-all`; placement-only DRC before routing (courtyards, clearance) |
+| Footprints | Pads from the fab's part data (for example JLC/EasyEDA, per LCSC number), saved with the project | Compare the saved data with a fresh download before each build, because the library can change; check changed pads against the datasheet |
 | Pin map | Fab part data (JLC/EasyEDA symbol JSON per LCSC number) | Print each IC/LED/connector pin: symbol pin name vs board net; check against datasheet |
 | Fab files | `kicad-cli` Gerbers + drill; script writes BOM and CPL with the fab's rotation fixes | Render front and back (`kicad-cli pcb export svg`) and look at them; fab placement preview |
 | Case, jig, lenses | Parametric OpenSCAD with a `part=` switch | Each STL one watertight solid; board-vs-case intersection empty; fits >= the print service's tolerance |
